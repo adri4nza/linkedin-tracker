@@ -49,6 +49,7 @@ type Player = 'francisco' | 'enrique';
 interface ComputedGame {
   id: string;
   name: string;
+  editionLabel: string;
   icon: ReactNode;
   enriqueTime: string;
   franciscoTime: string;
@@ -121,7 +122,7 @@ function GameCard({ game, colors }: { game: ComputedGame; colors: { francisco: s
   const logo = getGameLogo(game.name);
   return (
     <div className="bg-white/60 dark:bg-slate-800/40 rounded-2xl px-4 py-3 shadow-sm border border-slate-200/60 dark:border-slate-700/50 transition-all duration-300 hover:border-slate-300/70 dark:hover:border-slate-600/60">
-      {/* Game header: logo + icon fallback + name */}
+      {/* Game header: logo, name and edition */}
       <div className="flex items-center gap-2 mb-2">
         {logo ? (
           <img
@@ -134,6 +135,11 @@ function GameCard({ game, colors }: { game: ComputedGame; colors: { francisco: s
           <span className="text-slate-400 shrink-0">{game.icon}</span>
         )}
         <span className="text-sm font-semibold text-slate-700 dark:text-slate-200">{game.name}</span>
+        {game.editionLabel && (
+          <span className="ml-auto shrink-0 text-xs font-medium tabular-nums text-slate-500 dark:text-slate-400">
+            {game.editionLabel}
+          </span>
+        )}
       </div>
       <div className="divide-y divide-slate-100/60 dark:divide-slate-700/50">
         <PlayerRow
@@ -194,9 +200,15 @@ export default function DailyResultsDrawer({
       const result = calculateWinner(francisco, enrique, name);
       const winner: Player | undefined =
         result === 'a' ? 'francisco' : result === 'b' ? 'enrique' : undefined;
+      const editions = new Set([
+        francisco?.['Edición (n.º)']?.trim(),
+        enrique?.['Edición (n.º)']?.trim(),
+      ].filter(Boolean));
+      const editionLabel = [...editions].map(edition => `#${edition}`).join(' / ');
       return {
         id:               name.toLowerCase().replace(/\s+/g, '-'),
         name,
+        editionLabel,
         icon:             GAME_ICONS[name] ?? <Puzzle size={16} />,
         enriqueTime:      enrique?.Tiempo ?? '—',
         franciscoTime:    francisco?.Tiempo ?? '—',
