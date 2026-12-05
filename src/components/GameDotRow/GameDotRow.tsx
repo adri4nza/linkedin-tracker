@@ -1,7 +1,7 @@
 /**
  * GameDotRow — shared presentational component.
  *
- * Renders a row of 5 minigame logos, each with a coloured dot underneath
+ * Renders a row of minigame logos, each with a coloured dot underneath
  * indicating who won that game on a specific date:
  *   Francisco colour → Francisco won
  *   Enrique colour   → Enrique won
@@ -13,13 +13,7 @@
  */
 import type { GameRecord } from '../../hooks/useGamesData';
 import { calculateWinner } from '../../utils/timeUtils';
-import { GAME_LOGOS } from '../../config/gameLogos';
-
-// ---------------------------------------------------------------------------
-// Constants
-// ---------------------------------------------------------------------------
-/** Display order — consistent with the rest of the app. */
-export const GAME_ORDER = ['Zip', 'Tango', 'Queens', 'Mini Sudoku', 'Patches'] as const;
+import { GAME_ORDER, getGameLogo } from '../../config/gameLogos';
 
 // ---------------------------------------------------------------------------
 // Types
@@ -52,7 +46,7 @@ function GameDot({
   tieColor: string;
   size: 'sm' | 'md';
 }) {
-  const logo = GAME_LOGOS[gameName.toLowerCase()];
+  const logo = getGameLogo(gameName);
 
   const francisco = dateRecords.find(
     (r) => r.Juego?.trim() === gameName && r.Jugador?.trim().toLowerCase() === 'francisco',

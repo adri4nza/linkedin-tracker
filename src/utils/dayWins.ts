@@ -1,6 +1,7 @@
 import type { GameRecord } from '../hooks/useGamesData';
 import type { PlayerColors } from '../hooks/usePlayerColors';
 import { TIE_COLOUR } from '../hooks/usePlayerColors';
+import { GAME_ORDER, SUMBREAK_REQUIRED_FROM } from '../config/gameLogos';
 import { calculateWinner } from './timeUtils';
 
 // ---------------------------------------------------------------------------
@@ -30,16 +31,16 @@ import { calculateWinner } from './timeUtils';
  * - 'francisco' / 'enrique': that player won the majority of minigames that day.
  * - 'tie': equal minigame wins on a day where both players played the same
  *   number of games.
- * - 'excluded': the two players played a DIFFERENT number of games that day
- *   (eGames !== fGames). Such a day is painted as a tie on the calendar but is
- *   NEVER counted in the monthly tally.
+ * - 'excluded': the players played different numbers of games, or a required
+ *   game is missing since Sumbreak became mandatory. Excluded days are painted
+ *   as ties on the calendar and omitted from the monthly tally.
  */
 export type DayOutcome = 'francisco' | 'enrique' | 'tie' | 'excluded';
 
 export interface DailyOutcome {
   /** ISO date, YYYY-MM-DD. */
   fecha: string;
-  /** 'excluded' = eGames !== fGames (painted tie, not counted). */
+  /** Excluded days are painted as ties and omitted from the tally. */
   outcome: DayOutcome;
   /** Hex colour for the dateColorMap consumed by MiniCalendar. */
   color: string;
@@ -72,7 +73,8 @@ export interface MonthlyTally {
  * 1. Group records by `Fecha` → `Juego` → { francisco, enrique }.
  * 2. If the number of games played by each player differs
  *    (`eGames !== fGames`), the day is 'excluded': it gets the tie colour for
- *    the calendar but is not counted in the tally.
+ *    the calendar but is not counted in the tally. From December 4, 2026,
+ *    both players also need a record for each required game.
  * 3. Otherwise, resolve each minigame with
  *    `calculateWinner(francisco, enrique, juego)` and tally per-game wins.
  *    The player with the majority of minigame wins owns the day; an equal
@@ -85,6 +87,7 @@ export interface MonthlyTally {
 export function computeDailyOutcomes(
   data: GameRecord[],
   colors: PlayerColors,
+  excludeMiniSudoku = false,
 ): DailyOutcome[] {
   if (!data.length) return [];
 
@@ -96,7 +99,7 @@ export function computeDailyOutcomes(
 
   for (const row of data) {
     const fecha = row.Fecha?.trim() ?? '';
-    const juego = row.Juego?.trim() ?? '';
+    const juego = row.Juego?.trim().toLowerCase() ?? '';
     if (!fecha) continue;
     if (!dateMap.has(fecha)) dateMap.set(fecha, new Map());
     const gameMap = dateMap.get(fecha)!;
@@ -108,6 +111,7 @@ export function computeDailyOutcomes(
   }
 
   const outcomes: DailyOutcome[] = [];
+  const requiredGames = GAME_ORDER.filter(game => !excludeMiniSudoku || game !== 'Mini Sudoku');
 
   for (const [fecha, gameMap] of dateMap.entries()) {
     let eGames = 0;
@@ -117,8 +121,12 @@ export function computeDailyOutcomes(
       if (enrique) eGames++;
     }
 
-    // Unequal number of games played → painted tie, but excluded from counts.
-    if (eGames !== fGames) {
+    const incompleteRound = fecha >= SUMBREAK_REQUIRED_FROM && requiredGames.some(game => {
+      const result = gameMap.get(game.toLowerCase());
+      return !result?.francisco || !result.enrique;
+    });
+
+    if (eGames !== fGames || incompleteRound) {
       outcomes.push({
         fecha,
         outcome: 'excluded',

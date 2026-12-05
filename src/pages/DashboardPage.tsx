@@ -52,8 +52,8 @@ export default function DashboardPage() {
 
   // ── Single source of truth: per-day outcomes (días ganados) ──────────────
   const outcomes = useMemo(
-    () => computeDailyOutcomes(activeData, colors),
-    [activeData, colors],
+    () => computeDailyOutcomes(activeData, colors, excludeMiniSudoku),
+    [activeData, colors, excludeMiniSudoku],
   );
 
   // ── Derive calendar colours + donut data + carousel cards from outcomes ───

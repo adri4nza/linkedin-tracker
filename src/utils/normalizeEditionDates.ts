@@ -1,9 +1,25 @@
+import { EDITION_TO_DAY, GAME_ORDER } from '../config/gameLogos';
 import type { GameRecord } from '../hooks/useGamesData';
+
+const EDITIONS_PER_ROUND_FROM = '2026-11-24';
+const MS_PER_DAY = 86_400_000;
+
+function getPublishedRoundDate(game: string, edition: string): string | undefined {
+  const name = GAME_ORDER.find(candidate => candidate.toLowerCase() === game.toLowerCase());
+  if (!name || !/^\d+$/.test(edition)) return undefined;
+  const day = Number(edition) + EDITION_TO_DAY[name];
+  const date = new Date(day * MS_PER_DAY);
+  if (Number.isNaN(date.getTime())) return undefined;
+  const iso = date.toISOString().split('T')[0];
+  return iso >= EDITIONS_PER_ROUND_FROM ? iso : undefined;
+}
 
 /**
  * Normalises the `Fecha` of every `GameRecord` so that all records belonging
  * to the same game edition share the same date: the **earliest valid date**
- * found among that edition's records.
+ * found among that edition's records. From the first tracked Sumbreak round
+ * onward, use the publication date so two rounds played on the same calendar
+ * day stay distinct, including when both players send a result after midnight.
  *
  * # Why this is needed
  * Players sometimes complete a LinkedIn minigame after midnight, so their
@@ -70,7 +86,7 @@ export function normalizeEditionDates(data: GameRecord[]): GameRecord[] {
 
     const juego   = row.Juego?.trim() ?? '';
     const key     = `${juego.toLowerCase()}|${edicion}`;
-    const minDate = minDateByEdition.get(key);
+    const minDate = getPublishedRoundDate(juego, edicion) ?? minDateByEdition.get(key);
 
     // No valid date found for this group (all records had bad dates) →
     // leave the record untouched rather than assigning an empty string.

@@ -7,6 +7,7 @@ import { pivotRecords, sortPivotRows } from '../utils/pivot';
 import type { PivotRow, PivotSortCol, SortDir, WinnerLabel } from '../utils/pivot';
 import { usePlayerColors, TIE_COLOUR } from '../hooks/usePlayerColors';
 import type { PlayerColors } from '../hooks/usePlayerColors';
+import { GAME_ORDER } from '../config/gameLogos';
 
 const CSV_URL = getActiveCsvUrl();
 
@@ -14,7 +15,7 @@ const CSV_URL = getActiveCsvUrl();
 // Constants
 // ---------------------------------------------------------------------------
 const PAGE_SIZE = 15;
-const GAMES = ['All', 'Zip', 'Tango', 'Queens', 'Mini Sudoku', 'Patches'] as const;
+const GAMES = ['All', ...GAME_ORDER] as const;
 type GameFilter = (typeof GAMES)[number];
 
 // ---------------------------------------------------------------------------

@@ -5,7 +5,8 @@ import TrendChart from '../components/TrendChart/TrendChart';
 import MiniCalendar from '../components/MiniCalendar/MiniCalendar';
 import MonthlyTally from '../components/MonthlyTally/MonthlyTally';
 import GameTabs from '../components/GameTabs/GameTabs';
-import type { AnalyticsTab } from '../components/GameTabs/GameTabs';
+import { GAME_ORDER } from '../config/gameLogos';
+import type { GameName } from '../config/gameLogos';
 import DailyResultsDrawer from '../components/DailyResultsDrawer/DailyResultsDrawer';
 import { useGamesData, getActiveCsvUrl } from '../hooks/useGamesData';
 import { buildGameColorMap, computeGameMonthlyTally } from '../utils/gameHeatmap';
@@ -17,9 +18,6 @@ const CSV_URL = getActiveCsvUrl();
 // ---------------------------------------------------------------------------
 // Constants
 // ---------------------------------------------------------------------------
-/** The five analytics tabs, in display order — one per minigame. */
-const TABS: AnalyticsTab[] = ['Zip', 'Tango', 'Queens', 'Mini Sudoku', 'Patches'];
-
 /** Time-range tabs, in display order. */
 const TIME_RANGE_TABS = ['Last 7 Days', 'Last 30 Days', 'Last 90 Days', 'All Time', 'Custom'] as const;
 type TimeRange = (typeof TIME_RANGE_TABS)[number];
@@ -40,7 +38,7 @@ function getRangeStart(range: TimeRange): string | null {
 // ---------------------------------------------------------------------------
 export default function AnalyticsPage() {
   const [timeRange, setTimeRange] = useState<TimeRange>('Last 30 Days');
-  const [activeTab, setActiveTab] = useState<AnalyticsTab>('Queens');
+  const [activeTab, setActiveTab] = useState<GameName>('Queens');
   const [customStart, setCustomStart] = useState('');
   const [customEnd,   setCustomEnd]   = useState('');
   const [selectedDate, setSelectedDate] = useState<string | null>(null);
@@ -144,7 +142,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* Game tabs */}
-      <GameTabs<AnalyticsTab> tabs={TABS} active={activeTab} onChange={setActiveTab} ariaLabel="Selección de juego" />
+      <GameTabs tabs={GAME_ORDER} active={activeTab} onChange={setActiveTab} ariaLabel="Selección de juego" />
 
       {/* Time range tabs */}
       <GameTabs<TimeRange>

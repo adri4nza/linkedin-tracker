@@ -1,17 +1,9 @@
 import { useRef } from 'react';
 import { getGameLogo } from '../../config/gameLogos';
 
-/** The five selectable analytics views, one per minigame. */
-export type AnalyticsTab =
-  | 'Zip'
-  | 'Tango'
-  | 'Queens'
-  | 'Mini Sudoku'
-  | 'Patches';
-
 export interface GameTabsProps<T extends string> {
   /** Ordered list of tabs to render. */
-  tabs: T[];
+  tabs: readonly T[];
   /** Currently active tab. */
   active: T;
   /** Called when the user activates a tab. */
